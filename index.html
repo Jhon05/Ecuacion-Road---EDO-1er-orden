@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07110a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Ecuación Road: videojuego SCORM de ecuaciones diferenciales con carrera continua, PITS avanzados laterales y en pista, resolución completa de EDO, verificación inversa solución→EDO, MathJax SVG y evaluación por vueltas." />
+  <title>Ecuación Road v1.7.2 — 10 PITS TURBO por vuelta</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true,
+        tags: 'none',
+        maxBuffer: 32 * 1024
+      },
+      svg: {
+        fontCache: 'local',
+        scale: 1.62,
+        internalSpeechTitles: false,
+        localID: null,
+        displayAlign: 'center',
+        displayIndent: '0',
+        mtextInheritFont: false,
+        merrorInheritFont: true,
+        exFactor: 0.5
+      },
+      options: {
+        enableMenu: false,
+        renderActions: { addMenu: [] },
+        skipHtmlTags: ['script','noscript','style','textarea','pre','code']
+      },
+      startup: { typeset: false }
+    };
+  </script>
+  <script defer src="mathjax-tex-svg.js"></script>
+  <script defer src="scorm.js"></script>
+  <script defer src="questions.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <section id="bootScreen" class="boot-screen road-boot" aria-labelledby="gameTitle">
+      <canvas id="bootCanvas" aria-hidden="true"></canvas>
+      <div class="boot-noise" aria-hidden="true"></div>
+      <div class="boot-grid" aria-hidden="true"></div>
+
+      <div class="boot-layout road-boot-layout">
+        <div class="hero-console road-console">
+          <div class="brand-row">
+            <div class="brand-emblem road-emblem" aria-hidden="true"><i></i><i></i><i></i><b>∫</b></div>
+            <div>
+              <p class="eyebrow">ECUACIONES DIFERENCIALES · CARRERA EVALUATIVA</p>
+              <h1 id="gameTitle">ECUACIÓN<br><span>ROAD</span></h1>
+              <p class="subtitle">RUTA DE PRIMER ORDEN</p>
+            </div>
+          </div>
+
+          <p class="hero-copy">
+            Conduce una carrera por vueltas, entra a los PITS de asistencia en el borde o captura PITS académicos en plena vía, usa la calculadora integrada y supera a los rivales Fórmula 1 sin reiniciar la vuelta.
+          </p>
+
+          <div class="launch-console" aria-label="Configuración de la carrera">
+            <label class="field-label" for="studentName">CONDUCTOR / ESTUDIANTE</label>
+            <input id="studentName" class="console-input" type="text" maxlength="70" placeholder="Escribe tu nombre" autocomplete="name" />
+
+            <div class="mode-block">
+              <span class="field-label">MODALIDAD</span>
+              <div class="segmented" role="radiogroup" aria-label="Modo de juego">
+                <label><input type="radio" name="mode" value="practice" checked><span>ENTRENAMIENTO</span></label>
+                <label><input type="radio" name="mode" value="exam"><span>EVALUACIÓN</span></label>
+              </div>
+            </div>
+
+            <div class="setup-buttons">
+              <button id="chooseTopicsBtn" class="topic-launcher" type="button">
+                <span><small>VUELTAS MATEMÁTICAS</small><strong id="selectedTopicsCompact">4 vueltas activadas</strong></span>
+                <b aria-hidden="true">›</b>
+              </button>
+              <button id="chooseCarBtn" class="topic-launcher car-launcher" type="button">
+                <span><small>AUTOMÓVIL Y COLOR</small><strong id="selectedCarCompact">Vector GT · Azul eléctrico</strong></span>
+                <b aria-hidden="true">›</b>
+              </button>
+            </div>
+
+            <div class="launch-actions">
+              <button id="launchBtn" class="primary-btn" type="button"><span>INICIAR CARRERA</span><b>▶</b></button>
+              <button id="howBtn" class="secondary-btn" type="button">CÓMO JUGAR</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="road-showcase" aria-label="Vista previa del automóvil y de las vueltas">
+          <div class="showcase-sky" aria-hidden="true"></div>
+          <div class="showcase-road" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div id="bootCarPreview" class="boot-car-preview car-sport color-blue" aria-hidden="true">
+            <span class="car-body"></span><span class="car-window"></span><span class="car-light left"></span><span class="car-light right"></span><span class="car-wheel w1"></span><span class="car-wheel w2"></span><span class="car-wheel w3"></span><span class="car-wheel w4"></span>
+          </div>
+          <div class="market-node node-1"><b>01</b><span>PVI Y SEPARABLES</span></div>
+          <div class="market-node node-2"><b>02</b><span>HOMOGÉNEAS</span></div>
+          <div class="market-node node-3"><b>03</b><span>LINEALES</span></div>
+          <div class="market-node node-4"><b>04</b><span>APLICACIONES</span></div>
+          <div class="showcase-caption"><span>AUTOMÓVIL SELECCIONADO</span><strong id="showcaseCarName">VECTOR GT · AZUL ELÉCTRICO</strong></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="game-screen" hidden>
+      <canvas id="gameCanvas" tabindex="0" aria-label="Carretera de Ecuación Road"></canvas>
+      <div class="screen-vignette" aria-hidden="true"></div>
+
+      <header class="market-hud road-hud">
+        <div class="hud-brand">
+          <span class="hud-logo">∫</span>
+          <div><strong>ECUACIÓN ROAD</strong><small id="hudSubtitle">RUTA DE PRIMER ORDEN</small></div>
+        </div>
+        <div class="hud-cell world-cell"><small>VUELTA</small><strong id="worldLabel">01 · VUELTA 1 · FUNDAMENTOS Y SEPARABLES</strong></div>
+        <div class="hud-cell mission-cell">
+          <small><span id="phaseTag" class="hud-phase-tag">CONDUCCIÓN</span><span id="sectorCounter">VUELTA 1 / 4</span></small>
+          <strong id="missionTitle">PITS DE ASISTENCIA Y PREGUNTAS EN PISTA</strong>
+          <div class="hud-mission-stats">
+            <span>PRE <b id="questionProgressText">0 / 25</b></span>
+            <span>RIV <b id="enemyCountText">0</b></span>
+            <span>RAC <b id="streakText">0</b></span>
+            <span class="hud-object-stat">TRÁ <b id="objectCountText">0</b></span>
+          </div>
+          <div class="hud-route-track"><i id="routeFill"></i></div>
+          <p id="missionTarget" class="mission-ribbon-sr">Conduce entre el tráfico, visita PITS laterales o académicos sobre la vía y sigue el indicador hacia los PITS turbo con bono ×3 y calculadora integrada.</p>
+        </div>
+        <div class="hud-cell hull-cell"><small>RESISTENCIA</small><div id="hullBars" class="hull-bars" aria-label="Resistencia del automóvil"></div><b id="hullText">5 / 5</b></div>
+        <div class="hud-cell score-cell"><small>NOTA ACTUAL · PISO FIJO</small><strong id="scoreText">0.00 / 5.00 · FIJO 0.00</strong></div>
+        <div class="hud-cell integrity-cell"><small>INTEGRIDAD</small><strong id="integrityText">0 / 5</strong></div>
+        <nav class="hud-actions" aria-label="Controles permanentes">
+          <button id="pauseBtn" class="hud-control" type="button" title="Pausar o continuar" aria-label="Pausar o continuar el juego"><span>Ⅱ</span><b>PAUSA</b></button>
+          <button id="progressBtn" class="hud-control" type="button" data-panel="progress" title="Ver progreso" aria-label="Ver progreso"><span>◫</span><b>PROGRESO</b></button>
+          <button id="logBtn" class="hud-control" type="button" data-panel="log" title="Abrir bitácora" aria-label="Abrir bitácora"><span>≣</span><b>BITÁCORA</b></button>
+          <button id="teacherBtn" class="hud-control teacher-command" type="button" title="Acceso docente" aria-label="Acceso docente"><span>⌁</span><b>DOCENTE</b></button>
+          <button id="finishBtn" class="hud-control finish-command" type="button" title="Finalizar juego" aria-label="Finalizar juego"><span>■</span><b>FINALIZAR</b></button>
+          <button id="helpHudBtn" class="hud-control help-hud-btn" type="button" title="Ayuda" aria-label="Abrir ayuda del juego"><span>?</span><b>AYUDA</b></button>
+          <button id="soundBtn" class="hud-control" type="button" title="Sonido" aria-label="Activar o silenciar sonido"><span>◖)))</span><b>SONIDO</b></button>
+        </nav>
+      </header>
+
+      <main class="arena" aria-label="Carrera de ecuaciones diferenciales">
+        <nav id="worldLadder" class="world-ladder" aria-label="Progreso por vueltas"></nav>
+
+        <div id="eventChip" class="event-chip" hidden aria-live="assertive">ENTRADA A PITS DISPONIBLE</div>
+
+        <div id="bossHud" class="boss-hud" hidden>
+          <div><small id="bossPhaseText">FÓRMULA 1 ESPECIAL</small><strong id="bossNameText">DUELO MATEMÁTICO FINAL</strong></div>
+          <div class="boss-track"><i id="bossHealthFill"></i></div>
+          <b id="bossHealthText">100%</b>
+        </div>
+
+        <div id="anomalyCompass" class="anomaly-compass" hidden aria-live="polite">
+          <div class="compass-dial">
+            <span class="compass-guide">SIGUE</span>
+            <i id="compassArrow"></i>
+            <b>⚑</b>
+          </div>
+          <div class="compass-copy">
+            <small>PIT TURBO ×3 DETECTADO</small>
+            <strong id="anomalyName">NEWTON</strong>
+            <span id="anomalyDistance">ADELANTE · DISTANCIA 0 · BONO ×3</span>
+          </div>
+        </div>
+
+        <div id="combatPrompt" class="combat-prompt">
+          <span>BARRA ESPACIADORA / CLIC</span>
+          <strong>ACTIVAR PULSO TURBO</strong>
+          <div class="cooldown-track"><i id="cooldownFill"></i></div>
+        </div>
+
+        <div id="scoreFloatLayer" class="score-float-layer" aria-hidden="true"></div>
+
+        <div class="mobile-controls" aria-label="Controles táctiles">
+          <div class="move-pad">
+            <button type="button" data-move="up" aria-label="Acelerar">▲</button>
+            <button type="button" data-move="left" aria-label="Mover a la izquierda">◀</button>
+            <button type="button" data-move="down" aria-label="Frenar">▼</button>
+            <button type="button" data-move="right" aria-label="Mover a la derecha">▶</button>
+          </div>
+          <button id="fireBtn" class="fire-btn" type="button" aria-label="Activar pulso turbo">TURBO<b>✦</b></button>
+        </div>
+
+        <section id="challengeDrawer" class="challenge-drawer" role="dialog" aria-modal="true" aria-labelledby="questionBadge" hidden>
+          <div class="drawer-handle" aria-hidden="true"></div>
+          <header class="challenge-head">
+            <div class="transmission-label"><i></i><span id="messageKind">PIT DE ASISTENCIA ACADÉMICA</span></div>
+            <div class="question-meta"><small id="questionCounter">PREGUNTA 1 / 25</small><strong id="questionBadge">ECUACIONES DIFERENCIALES DE PRIMER ORDEN</strong></div>
+            <div class="question-value"><small>PREMIO / PENALIZACIÓN</small><strong id="questionValue">+0.17</strong></div>
+          </header>
+
+          <div class="challenge-grid">
+            <div class="visual-terminal">
+              <canvas id="miniCanvas" aria-label="Visualización de la función"></canvas>
+              <div id="visualCaption" class="visual-caption">LECTURA MATEMÁTICA</div>
+            </div>
+            <div class="question-terminal">
+              <div id="questionBody" class="question-body"></div>
+              <div id="answerArea" class="answer-area"></div>
+              <div id="feedbackBox" class="feedback-box neutral" aria-live="polite"><span id="feedbackText">Selecciona una respuesta.</span></div>
+            </div>
+          </div>
+
+          <footer class="challenge-actions">
+            <button id="hintBtn" class="drawer-btn hint-btn" type="button">SOLICITAR PISTA <small>−25% del valor</small></button>
+            <button id="submitBtn" class="drawer-btn submit-btn" type="button">VALIDAR RESPUESTA</button>
+            <button id="continueBtn" class="drawer-btn continue-btn" type="button" hidden>CONTINUAR CARRERA</button>
+          </footer>
+        </section>
+      </main>
+
+      <div id="fullscreenGate" class="fullscreen-gate" hidden>
+        <div><span>PAUSA DE SEGURIDAD</span><h2>Regresa a pantalla completa</h2><p>La carrera quedó detenida. Autoriza nuevamente la pantalla completa para continuar.</p><button id="reenterFullscreenBtn" type="button">VOLVER A PANTALLA COMPLETA</button></div>
+      </div>
+
+      <div id="securityGate" class="security-gate" hidden role="dialog" aria-modal="true" aria-labelledby="securityGateTitle">
+        <section class="security-card">
+          <div class="security-shield" aria-hidden="true">🛡️</div>
+          <h2 id="securityGateTitle">Carrera pausada por integridad</h2>
+          <div id="securityGateCount" class="security-count">Incidencia 1 de 5</div>
+          <p id="securityGateText" class="security-event-title">Se detectó una salida del entorno protegido.</p>
+          <div id="securityGateDetail" class="security-detail"></div>
+          <p class="security-policy">Debes regresar a esta ventana y mantener la pantalla completa. La incidencia se incluirá en el informe y en el registro SCORM. La quinta incidencia anula el quiz y fija la nota en 0.00.</p>
+          <label class="security-password-label">CONTRASEÑA DOCENTE
+            <input id="securityPasswordInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Contraseña docente">
+          </label>
+          <p id="securityPasswordFeedback" class="security-password-feedback" aria-live="assertive"></p>
+          <button id="securityGateBtn" class="security-resume-btn" type="button">VALIDAR Y REGRESAR A PANTALLA COMPLETA</button>
+        </section>
+      </div>
+    </section>
+
+    <div id="modal" class="modal" hidden>
+      <div class="modal-backdrop" data-close-modal="true"></div>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button id="modalClose" class="modal-close" type="button" aria-label="Cerrar">×</button>
+        <p class="modal-kicker">CENTRO DE CONTROL DE CARRERA</p>
+        <h2 id="modalTitle">Información</h2>
+        <div id="modalContent" class="modal-content"></div>
+        <div id="modalActions" class="modal-actions"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" hidden aria-live="polite"></div>
+  </div>
+</body>
+</html>

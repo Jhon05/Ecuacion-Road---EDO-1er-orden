@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="MANIFEST_ECUACION_ROAD_V172" version="1.2"
+ xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+ xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+  <organizations default="ORG_ECUACION_ROAD">
+    <organization identifier="ORG_ECUACION_ROAD">
+      <title>Ecuación Road — Ecuaciones diferenciales de primer orden</title>
+      <item identifier="ITEM_ECUACION_ROAD" identifierref="RES_ECUACION_ROAD">
+        <title>Ecuación Road v1.7.2 — Camión PITS con brújula, brillo de selección, SCORM y GitHub</title>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="RES_ECUACION_ROAD" type="webcontent" adlcp:scormtype="sco" href="index.html">
+      <file href="index.html"/>
+      <file href="styles.css"/>
+      <file href="game.js"/>
+      <file href="questions.js"/>
+      <file href="scorm.js"/>
+      <file href="mathjax-tex-svg.js"/>
+      <file href="README.md"/>
+      <file href="GUIA_DOCENTE.md"/>
+      <file href="DESPLIEGUE_GITHUB_SCORM.md"/>
+      <file href="VALIDACION_ECUACION_ROAD_v1.7.2.txt"/>
+    </resource>
+  </resources>
+</manifest>

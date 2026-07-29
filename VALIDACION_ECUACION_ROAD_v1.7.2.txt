@@ -1,0 +1,33 @@
+VALIDACIÓN TÉCNICA Y MATEMÁTICA — ECUACIÓN ROAD v1.7.2
+
+VALIDACIÓN ECUACIÓN ROAD v1.7.2
+================================
+
+OBJETIVO
+- Incorporar 10 PITS TURBO distintos por vuelta (40 en total).
+- Mantener bono académico equivalente a 3 preguntas normales.
+- Priorizar resolución de PVI, valores exactos, constantes, modelos y preguntas inversas.
+
+RESULTADOS AUTOMÁTICOS
+- 500 semillas verificadas.
+- 20 000 instancias PIT TURBO generadas.
+- 10 preguntas por cada una de las 4 vueltas en todas las semillas.
+- 40 preguntas únicas en el banco base.
+- 24 preguntas numéricas con calculadora evaluada.
+- 16 preguntas de opción múltiple con 6 opciones distintas.
+- 0 índices de respuesta inválidos.
+- 0 valores numéricos no finitos.
+- 0 delimitadores MathJax desbalanceados.
+- 0 comandos TeX dobles o corruptos detectados.
+- Sintaxis JavaScript validada con node --check en game.js y questions.js.
+
+DISTRIBUCIÓN
+- Vuelta 1: 10 PITS TURBO (6 numéricos, 4 de análisis/inversos).
+- Vuelta 2: 10 PITS TURBO (5 numéricos, 5 de análisis/inversos).
+- Vuelta 3: 10 PITS TURBO (6 numéricos, 4 de análisis/inversos).
+- Vuelta 4: 10 PITS TURBO (7 numéricos, 3 de análisis/inversos).
+
+MECÁNICA
+- Máximo de 10 oportunidades PIT TURBO generadas por vuelta.
+- Cada acierto avanza hasta 3 desafíos y asigna el valor de 3 preguntas normales.
+- El contador visible muestra PIT TURBO n/10 y BONO ×3.
